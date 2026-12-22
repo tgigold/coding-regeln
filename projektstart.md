@@ -7,7 +7,7 @@ Diese Fragen werden geklärt, bevor Code entsteht. Sie entscheiden, welche Regel
 - **P-3** Ändert sich später eine Antwort, wird zuerst der Steckbrief geändert, dann der Code. Der Steckbrief beschreibt immer den Ist-Stand.
 - **P-4** Abweichungen von den Regeln stehen im Steckbrief mit Regelnummer und Begründung. Was dort nicht steht, gilt. Claude schlägt Abweichungen vor, freigeben kann sie nur ich.
 - **P-5** Der Steckbrief nennt den **Schutzbedarf**: „normal“ oder „hoch“. Hoch ist er, wenn ein Einbruch Menschen ernsthaft schaden würde, zum Beispiel bei Gesundheits- oder Finanzdaten, privaten Nachrichten, Zugangsdaten zu fremden Diensten oder vielen Nutzerkonten. Dann gelten zusätzlich die Pflichten aus `S-38` und `B-1`, und es wird geprüft, ob Shared Hosting dafür überhaupt vertretbar ist.
-- **P-6** Der Steckbrief nennt die Version dieser Regeln, nach der das Projekt gebaut ist, und verlinkt sie als Tag. Neue Regelversionen gelten für ein Projekt erst, wenn sie dort bewusst übernommen werden.
+- **P-6** Der Steckbrief nennt die Version dieser Regeln, nach der das Projekt gebaut ist, und verlinkt sie als Tag. Neue Regelversionen gelten für ein Projekt erst, wenn sie dort bewusst übernommen werden. Einzige Ausnahme ist der Hinweis auf den Umstieg selbst (`H-18`).
 
 ## Die Fragen
 

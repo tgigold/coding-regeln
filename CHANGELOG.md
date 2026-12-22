@@ -4,6 +4,16 @@ Alle nennenswerten Änderungen an den Coding-Regeln stehen hier. Das Format folg
 
 ## [Unreleased]
 
+## [2.1.0] – 2026-12-22
+
+### Hinzugefügt
+
+- `H-18`: Umstieg bestehender Projekte auf eine neue Regelversion: Claude weist darauf hin, arbeitet die Schritte aus dem CHANGELOG ab und erinnert vor dem Merge an `.deploy-target`. Dazu eine Zeile in der Tabelle „Laufender Betrieb“ und ein Punkt in der README. Die Regel gilt auch für Projekte auf älteren Regelversionen (`P-6`).
+
+### Geändert
+
+- Tabelle „Laufender Betrieb“: Fehlen Claude die Rechte für ein Release, liefert Claude Link und Text, und ich veröffentliche es.
+
 ## [2.0.0] – 2026-12-22
 
 Major-Version, weil die globale Login-Sperre und die WAL-Pflicht entfallen.
