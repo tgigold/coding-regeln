@@ -5,7 +5,9 @@ Diese Fragen werden geklärt, bevor Code entsteht. Sie entscheiden, welche Regel
 - **P-1** Vor der ersten Codezeile geht Claude die Fragen unten mit mir durch. Wo die Antwort aus der Aufgabe schon hervorgeht, schlägt Claude sie vor, statt zu fragen.
 - **P-2** Die Antworten stehen als **Projekt-Steckbrief** oben in der Projekt-README ([Vorlage](vorlagen/steckbrief.md)).
 - **P-3** Ändert sich später eine Antwort, wird zuerst der Steckbrief geändert, dann der Code. Der Steckbrief beschreibt immer den Ist-Stand.
-- **P-4** Abweichungen von den Regeln stehen im Steckbrief mit Regelnummer und Begründung. Was dort nicht steht, gilt.
+- **P-4** Abweichungen von den Regeln stehen im Steckbrief mit Regelnummer und Begründung. Was dort nicht steht, gilt. Claude schlägt Abweichungen vor, freigeben kann sie nur ich.
+- **P-5** Der Steckbrief nennt den **Schutzbedarf**: „normal“ oder „hoch“. Hoch ist er, wenn ein Einbruch Menschen ernsthaft schaden würde, zum Beispiel bei Gesundheits- oder Finanzdaten, privaten Nachrichten, Zugangsdaten zu fremden Diensten oder vielen Nutzerkonten. Dann gelten zusätzlich die Pflichten aus `S-38` und `B-1`, und es wird geprüft, ob Shared Hosting dafür überhaupt vertretbar ist.
+- **P-6** Der Steckbrief nennt die Version dieser Regeln, nach der das Projekt gebaut ist, und verlinkt sie als Tag. Neue Regelversionen gelten für ein Projekt erst, wenn sie dort bewusst übernommen werden.
 
 ## Die Fragen
 
@@ -39,7 +41,9 @@ Davon hängt ab, welche Teile von [sicherheit.md](sicherheit.md) und [eingaben-u
 
 - Werden personenbezogene Daten verarbeitet? Welche, wozu, wie lange?
 - Gibt es Datei-Uploads? Welche Typen, wie groß?
-- Welche fremden Dienste werden angefragt?
+- Welche fremden Dienste werden angefragt? Kosten sie Geld (`O-8`)?
+- Schutzbedarf normal oder hoch (`P-5`)?
+- Wohin geht das Backup, das getrennt vom Hosting-Account liegt (`B-8`)? Wie viel Datenverlust ist verkraftbar?
 
 ### 6. Repo und Lizenz
 
@@ -49,13 +53,14 @@ Davon hängt ab, welche Teile von [sicherheit.md](sicherheit.md) und [eingaben-u
 
 ### 7. Deployment
 
-- Zielserver, Zielpfad, Domain, PHP-Version auf dem Server
+- Zielserver, Zielpfad, Domain, PHP-Version auf dem Server (mindestens `G-19`)
+- Besteht der Webspace den Hosting-Check (`B-4`)?
 - Standard ist rsync über SSH und „`main` ist live“. Abweichungen (Staging, Deploy nur per Tag, FTPS) stehen im Steckbrief.
 - Laufen Cronjobs? Wer richtet sie ein?
 
 ### 8. Ausnahmen
 
-Welche Regeln gelten in diesem Projekt bewusst nicht, und warum? Typische Fälle: ein reines Skript ohne Web-Oberfläche braucht kein Setup (`G-11`), eine statische Seite keine Migrationen (`G-12`).
+Welche Regeln gelten in diesem Projekt bewusst nicht, und warum? Typische Fälle: ein reines Skript ohne Web-Oberfläche braucht kein Setup (`G-11`), eine statische Seite keine Migrationen (`G-12`) und keine Backups (`B-7`).
 
 ## Danach
 

@@ -21,7 +21,7 @@ jobs:
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.4'
+          php-version: '8.5' # G-19: dieselbe Version wie auf dem Server
           extensions: mbstring, intl, pdo_sqlite, sodium
           coverage: none
 
@@ -29,6 +29,19 @@ jobs:
         run: |
           find . -name '*.php' -not -path './vendor/*' -print0 \
             | xargs -0 -n1 -P4 php -l > /dev/null
+
+      # T-10: Jede Version aus package.json liegt unter public/assets/vendor
+      - name: Frontend-Dateien abgleichen
+        if: hashFiles('package.json') != ''
+        run: |
+          fehler=0
+          while read -r ordner; do
+            if [ ! -d "public/assets/vendor/$ordner" ]; then
+              echo "::error::public/assets/vendor/$ordner fehlt (T-10)"
+              fehler=1
+            fi
+          done < <(jq -r '.dependencies // {} | to_entries[] | "\(.key | ltrimstr("@") | gsub("/"; "-"))-\(.value)"' package.json)
+          exit "$fehler"
 
       - name: Composer prüfen und installieren
         run: |
@@ -43,3 +56,13 @@ jobs:
 
       - name: Tests
         run: vendor/bin/phpunit
+
+      # Q-3: Pflicht, sobald es Frontend-JavaScript gibt. Dann die Zeilen
+      # einkommentieren und den Befehl ans Projekt anpassen.
+      # - name: Browser-Tests
+      #   run: vendor/bin/phpunit --testsuite browser
+
+      # Q-8: empfohlen, bei hohem Schutzbedarf Pflicht. X.Y.Z durch eine
+      # geprüfte Version ersetzen.
+      # - name: Sicherheits-Scan
+      #   run: pipx run semgrep==X.Y.Z scan --config p/php --metrics off --error

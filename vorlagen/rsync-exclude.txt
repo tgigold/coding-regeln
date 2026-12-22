@@ -1,6 +1,7 @@
 # Vorlage für deploy/rsync-exclude.txt – Regel H-13.
 # Pfade mit führendem / gelten ab Projektwurzel.
 # Was hier steht, wird weder hochgeladen noch auf dem Server gelöscht.
+# Die Liste ist das zweite Netz: Gelöscht wird ohnehin nur in DEPLOY_DIRS.
 
 # Gehört nicht auf den Server
 /.git/
@@ -10,6 +11,8 @@
 /deploy/
 /tests/
 /node_modules/
+/package.json
+/package-lock.json
 /phpunit.xml
 /phpstan.neon
 /phpstan-baseline.neon
@@ -18,7 +21,17 @@
 .DS_Store
 
 # Lebt nur auf dem Server und bleibt unangetastet – ans Projekt anpassen
+# Die Sperre aus G-1 (.htaccess) wird übertragen, der Rest der Datenordner nicht.
+/.deploy-target
 /config/config.php
-/data/
-/storage/
-/backups/
++ /data/.htaccess
+/data/*
++ /storage/.htaccess
+/storage/*
++ /backups/.htaccess
+/backups/*
+
+# Legt oft der Hoster an, auch innerhalb von public/. Wer eine eigene .user.ini
+# oder .well-known/security.txt ausliefern will, passt die Zeilen an.
+.user.ini
+.well-known/
