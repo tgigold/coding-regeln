@@ -1,4 +1,4 @@
-# Vorlage für .github/dependabot.yml – Regel H-10
+# Vorlage für .github/dependabot.yml – Regeln H-10 und T-10
 version: 2
 updates:
   - package-ecosystem: composer
@@ -6,6 +6,12 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+
+  # T-10: meldet Updates für die Dateien unter public/assets/vendor
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
 
   - package-ecosystem: github-actions
     directory: /

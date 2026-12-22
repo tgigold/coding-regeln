@@ -4,6 +4,10 @@
 # Environment "production" braucht
 #   Secrets:   SSH_HOST, SSH_USER, SSH_KEY, SSH_KNOWN_HOSTS, DEPLOY_PATH
 #   Variable:  HEALTH_URL (z. B. https://example.org/health)
+#
+# Auf dem Server liegt im Zielverzeichnis die Datei .deploy-target. Sie enthält
+# nur den Namen des Repos (z. B. tgigold/mein-projekt) und beweist, dass der
+# Pfad stimmt. DEPLOY_PATH ist absolut oder relativ zum Home-Verzeichnis, ohne ~.
 name: Deploy
 
 on:
@@ -35,7 +39,7 @@ jobs:
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.4'
+          php-version: '8.5' # G-19: dieselbe Version wie auf dem Server
           coverage: none
 
       # T-3: ohne Entwicklungspakete bauen
@@ -57,23 +61,63 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-      # H-13: --delete entfernt nur, was das Deployment selbst hochgeladen hat;
-      # alles in der Ausschlussliste bleibt auf dem Server unangetastet.
+      # H-13: erst das Ziel prüfen, dann alles übertragen, ohne zu löschen, und
+      # zuletzt veraltete Dateien entfernen – nur in reinen Programmordnern.
+      # --no-perms lässt vorhandene Dateirechte auf dem Server stehen (B-2).
       - name: Übertragen
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          # Ans Projekt anpassen. Nie einen Ordner nennen, in dem auf dem
+          # Server Daten entstehen.
+          DEPLOY_DIRS: public src templates vendor
         run: |
-          rsync --archive --compress --delete \
-            --exclude-from=deploy/rsync-exclude.txt \
-            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
-            ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+          ziel="${DEPLOY_PATH%/}"
+          if [[ ! "$ziel" =~ ^/?[A-Za-z0-9_][A-Za-z0-9._/-]*$ || "$ziel" == *..* ]]; then
+            echo "::error::DEPLOY_PATH ist leer oder unplausibel"
+            exit 1
+          fi
 
+          ssh_befehl="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          marker="$($ssh_befehl "$SSH_USER@$SSH_HOST" "cat '$ziel/.deploy-target'" || true)"
+          if [ "$marker" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::.deploy-target fehlt im Zielverzeichnis oder nennt ein anderes Repo"
+            exit 1
+          fi
+
+          ordner=()
+          for name in $DEPLOY_DIRS; do
+            if [[ ! "$name" =~ ^[A-Za-z0-9_][A-Za-z0-9_-]*$ || ! -d "$name" ]]; then
+              echo "::error::Ordner '$name' aus DEPLOY_DIRS ist ungültig oder fehlt im Repo"
+              exit 1
+            fi
+            ordner+=("./$name/")
+          done
+          if [ "${#ordner[@]}" -eq 0 ]; then
+            echo "::error::DEPLOY_DIRS ist leer"
+            exit 1
+          fi
+
+          rsync --archive --no-perms --compress \
+            --exclude-from=deploy/rsync-exclude.txt \
+            -e "$ssh_befehl" ./ "$SSH_USER@$SSH_HOST:$ziel/"
+
+          rsync --archive --no-perms --compress --relative --delete \
+            --exclude-from=deploy/rsync-exclude.txt \
+            -e "$ssh_befehl" "${ordner[@]}" "$SSH_USER@$SSH_HOST:$ziel/"
+
+      # H-14: nur genau 200 zählt. curl --fail ließe eine Weiterleitung durch.
       - name: Health-Check
         env:
           HEALTH_URL: ${{ vars.HEALTH_URL }}
-        run: curl --fail --silent --show-error --max-time 20 --retry 3 --retry-delay 5 "$HEALTH_URL" > /dev/null
+        run: |
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 20 --retry 3 --retry-delay 5 "$HEALTH_URL" || true)"
+          if [ "$status" != "200" ]; then
+            echo "::error::Health-Check antwortet mit $status statt 200"
+            exit 1
+          fi
 
       - name: Schlüssel entfernen
         if: always()

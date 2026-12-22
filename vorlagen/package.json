@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Nur Versionsliste der Dateien unter public/assets/vendor für Dependabot, kein Build (Regel T-10)",
+  "dependencies": {
+    "bootstrap": "5.3.9",
+    "bootstrap-icons": "1.13.2"
+  }
+}

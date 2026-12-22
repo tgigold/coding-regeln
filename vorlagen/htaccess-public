@@ -24,6 +24,8 @@ Header always set Strict-Transport-Security "max-age=31536000"
 
 # S-3, S-4: strikte CSP, keine Inline-Skripte und -Styles.
 # data: bei img-src braucht Bootstrap für eingebettete SVG-Symbole.
+# D-2: Nur wer fremde Inhalte nach Klick einbettet, ergänzt frame-src mit genau
+# diesem Host. S-4: Wer Nonces braucht, setzt die CSP in der App und löscht die Zeile.
 Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
 # S-5
