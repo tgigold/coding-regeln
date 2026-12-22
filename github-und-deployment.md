@@ -45,6 +45,10 @@ Kopiervorlage: [vorlagen/deploy.yml](vorlagen/deploy.yml)
 - **H-15** Migrationen werden nach dem Deployment bewusst ausgelöst (`G-12`), nie stillschweigend vom Deploy. Ein Deployment muss mit dem alten Datenbankstand lauffähig bleiben, bis die Migration gelaufen ist.
 - **H-16** Rollback ist ein Revert-Pull-Request, der wie jede Änderung durch die CI geht. Für die Datenbank gibt es das Backup, das vor jeder Migration entsteht.
 - **H-17** Wie ein Projekt deployed wird, steht in seiner README: Zielserver, Pfad, Health-Check-URL, wer Zugriff hat, wie man zurückrollt.
+- **H-18** Zu Beginn der Arbeit an einem bestehenden Projekt vergleicht Claude die Regelversion im Steckbrief (`P-6`) mit der neuesten Version dieses Regelwerks. Gibt es eine neuere, nennt Claude einmal, was der Umstieg bedeutet; ob und wann er kommt, entscheide ich. Der Umstieg ist ein eigener Pull Request, der die Schritte unter „Umstieg bestehender Projekte“ im [CHANGELOG](CHANGELOG.md) abarbeitet, für jede übersprungene Version.
+  - Diese Regel gilt auch für Projekte, deren Steckbrief eine ältere Regelversion nennt, als Ausnahme von `P-6`. Sonst würde sie gerade dort fehlen, wo sie gebraucht wird.
+  - Nennt der Steckbrief keine Version oder fehlt er, klärt Claude das zuerst mit mir.
+  - Übernimmt ein Projekt die Deploy-Vorlage ab Version 2.0.0, passt Claude `DEPLOY_DIRS` und die Ausschlussliste an und prüft, dass in keinem dieser Ordner auf dem Server Daten entstehen. Vor dem Merge liegt `.deploy-target` auf dem Server (`H-13`); Claude erinnert mich daran und nennt den genauen Pfad und Inhalt.
 
 ## Einrichtung: wer macht was
 
@@ -75,4 +79,5 @@ Claude fasst Zugangsdaten nur dort an, wo es die Tabelle vorsieht, gibt sie nie 
 | Migration nötig | schreibt die Migration, weist im Pull Request darauf hin | löse sie nach dem Deploy aus |
 | Deploy fehlgeschlagen | liest das Workflow-Log, schlägt Fix oder Revert vor | entscheide |
 | Secret verbrannt | benennt, wo es überall hinterlegt ist, und setzt das neue in GitHub | erzeuge das neue Secret beim jeweiligen Dienst |
-| Release | setzt Version, schließt den CHANGELOG-Abschnitt, erstellt nach dem Merge Tag und GitHub-Release | gebe die Versionsnummer frei |
+| Umstieg auf eine neue Regelversion (`H-18`) | nennt die nötigen Schritte, setzt sie per Pull Request um, erinnert mich vor dem Merge an die Handgriffe auf dem Server | gebe den Umstieg frei, lege `.deploy-target` auf dem Server an, merge |
+| Release | setzt Version, schließt den CHANGELOG-Abschnitt, erstellt nach dem Merge Tag und GitHub-Release; fehlen der Sitzung die Rechte dafür, liefert Claude Link und Release-Text | gebe die Versionsnummer frei, veröffentliche das Release, wenn Claude es nicht kann |

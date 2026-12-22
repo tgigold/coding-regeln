@@ -66,6 +66,7 @@ Die Kurzform ersetzt die Themen-Dateien nicht. Sie ist das, was immer präsent s
 
 - Es gelten die Regeln aus [zusammenarbeit.md](zusammenarbeit.md).
 - Neues Projekt: zuerst [projektstart.md](projektstart.md) durchgehen und den Steckbrief mit mir klären.
+- Bestehendes Projekt: Regelversion im Steckbrief mit der neuesten vergleichen und mich auf einen fälligen Umstieg hinweisen (`H-18`).
 - Vor Arbeit an einem Thema die passende Datei aus dem Wegweiser lesen, nicht aus dem Gedächtnis arbeiten.
 - Vor jedem Pull Request die [Checkliste](tests-und-checkliste.md#checkliste-vor-dem-merge) durchgehen.
 - Bestehender Code, der gegen eine Regel verstößt, wird benannt, aber nicht ungefragt umgebaut.
